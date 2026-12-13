@@ -5,5 +5,10 @@ export default defineConfig({
     environment: 'node',
     globals: true,
     fileParallelism: false,
+    globalSetup: ['./tests/globalSetup.ts'],
+    env: {
+      DATABASE_URL: 'file:./test.db',
+      JWT_SECRET: 'test-jwt-secret-key',
+    },
   },
 });
