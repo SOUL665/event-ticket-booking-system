@@ -86,7 +86,8 @@ Open `http://localhost:5173` in your browser.
 ## Screenshots
 
 ### Login Page
-![Login Page](docs/screenshots/01-login.png)
+<img width="1600" height="900" alt="01-login" src="https://github.com/user-attachments/assets/c2cb7b32-355d-4a15-b562-0fb7df9d1353" />
+
 
 ### Upcoming Events Dashboard & Search Filters
 ![Events Dashboard](docs/screenshots/02-events-dashboard.png)
