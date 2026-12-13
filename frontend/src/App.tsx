@@ -4,6 +4,9 @@ import { Navbar } from './components/Navbar';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
+import { EventsPage } from './pages/EventsPage';
+import { MyBookingsPage } from './pages/MyBookingsPage';
+import { AdminPage } from './pages/AdminPage';
 
 export default function App() {
   return (
@@ -19,9 +22,23 @@ export default function App() {
                 path="/"
                 element={
                   <ProtectedRoute>
-                    <div className="mx-auto max-w-6xl px-4 py-10 text-slate-600">
-                      Events Dashboard (coming in Step 6B)
-                    </div>
+                    <EventsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/bookings"
+                element={
+                  <ProtectedRoute>
+                    <MyBookingsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin"
+                element={
+                  <ProtectedRoute adminOnly>
+                    <AdminPage />
                   </ProtectedRoute>
                 }
               />
