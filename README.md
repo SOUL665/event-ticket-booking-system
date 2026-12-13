@@ -86,24 +86,19 @@ Open `http://localhost:5173` in your browser.
 ## Screenshots
 
 ### Login Page
-![Login Page](<img width="1600" height="900" alt="SS1" src="https://github.com/user-attachments/assets/d27674c2-35c4-4512-a1ea-cce37de064b5" />
-)
+![Login Page](docs/screenshots/01-login.png)
 
 ### Upcoming Events Dashboard & Search Filters
-![Events Dashboard](<img width="1600" height="902" alt="SS2" src="https://github.com/user-attachments/assets/80c9bce5-5c42-4b99-9157-894334db3c3b" />
-)
+![Events Dashboard](docs/screenshots/02-events-dashboard.png)
 
 ### Ticket Booking Modal
-![Booking Modal](<img width="1600" height="900" alt="SS3" src="https://github.com/user-attachments/assets/801b8497-67f2-4d44-8bb1-21f13856f1c7" />
-)
+![Booking Modal](docs/screenshots/03-booking-modal.png)
 
 ### My Bookings & Cancellation
-![My Bookings](<img width="1600" height="900" alt="SS4" src="https://github.com/user-attachments/assets/3f87dd62-f1aa-493b-9665-7f7bcd1c8d89" />
-)
+![My Bookings](docs/screenshots/04-my-bookings.png)
 
 ### Admin Event Management
-![Admin Panel](<img width="1600" height="900" alt="SS5" src="https://github.com/user-attachments/assets/a09e651e-1482-479f-9b1b-856775ba13ed" />
-)
+![Admin Panel](docs/screenshots/05-admin-panel.png)
 
 ---
 
