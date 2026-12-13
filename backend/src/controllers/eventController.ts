@@ -21,17 +21,43 @@ export const eventController = {
       const events = await eventService.listUpcomingEvents();
       res.status(200).json(events);
     } catch (err) {
+      next(err);
+    }
+  },
 
-cat << 'EOF' > src/routes/eventRoutes.ts
-import { Router } from 'express';
-import { eventController } from '../controllers/eventController';
-import { authenticate, requireAdmin } from '../middleware/auth';
+  async search(req: Request, res: Response, next: NextFunction) {
+    try {
+      const events = await eventService.searchEvents(req.query);
+      res.status(200).json(events);
+    } catch (err) {
+      next(err);
+    }
+  },
 
-export const eventRouter = Router();
+  async update(req: Request, res: Response, next: NextFunction) {
+    try {
+      const event = await eventService.updateEvent(getParamId(req), req.body ?? {});
+      res.status(200).json(event);
+    } catch (err) {
+      next(err);
+    }
+  },
 
-eventRouter.use(authenticate);
+  async remove(req: Request, res: Response, next: NextFunction) {
+    try {
+      const result = await eventService.deleteEvent(getParamId(req));
+      res.status(200).json(result);
+    } catch (err) {
+      next(err);
+    }
+  },
 
-eventRouter.get('/', eventController.listUpcoming);
-eventRouter.post('/', requireAdmin, eventController.create);
-eventRouter.put('/:id', requireAdmin, eventController.update);
-eventRouter.delete('/:id', requireAdmin, eventController.remove);
+  async addSeats(req: Request, res: Response, next: NextFunction) {
+    try {
+      const event = await eventService.addSeats(getParamId(req), req.body?.seats);
+      res.status(200).json(event);
+    } catch (err) {
+      next(err);
+    }
+  },
+};

@@ -1,5 +1,14 @@
 import { prisma } from '../lib/prisma';
 import { AppError } from '../errors/AppError';
+import {
+  parseDate,
+  parseNonEmptyString,
+  parseNonNegativeInt,
+  parseOptionalDate,
+  parseOptionalNumber,
+  parsePositiveInt,
+  parsePrice,
+} from '../validators/eventValidator';
 
 export interface CreateEventInput {
   eventCode: unknown;
@@ -21,36 +30,14 @@ export interface UpdateEventInput {
   seatsAvailable?: unknown;
 }
 
-function parseNonEmptyString(value: unknown, field: string): string {
-  if (typeof value !== 'string' || !value.trim()) {
-    throw new AppError(`${field} is required`, 400);
-  }
-  return value.trim();
-}
-
-function parseDate(value: unknown, field: string): Date {
-  if (typeof value !== 'string' && !(value instanceof Date)) {
-    throw new AppError(`${field} must be a valid date`, 400);
-  }
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    throw new AppError(`${field} must be a valid date`, 400);
-  }
-  return date;
-}
-
-function parsePrice(value: unknown): number {
-  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
-    throw new AppError('ticketPrice must be a non-negative number', 400);
-  }
-  return value;
-}
-
-function parseNonNegativeInt(value: unknown, field: string): number {
-  if (typeof value !== 'number' || !Number.isInteger(value) || value < 0) {
-    throw new AppError(`${field} must be a non-negative whole number`, 400);
-  }
-  return value;
+export interface SearchEventsQuery {
+  name?: unknown;
+  venue?: unknown;
+  category?: unknown;
+  startDate?: unknown;
+  endDate?: unknown;
+  minPrice?: unknown;
+  maxPrice?: unknown;
 }
 
 export const eventService = {
@@ -83,10 +70,43 @@ export const eventService = {
 
   async listUpcomingEvents() {
     return prisma.event.findMany({
+      where: { dateTime: { gt: new Date() } },
+      orderBy: { dateTime: 'asc' },
+    });
+  },
+
+  async searchEvents(query: SearchEventsQuery) {
+    const startDate = parseOptionalDate(query.startDate, 'startDate', false);
+    const endDate = parseOptionalDate(query.endDate, 'endDate', true);
+    const minPrice = parseOptionalNumber(query.minPrice, 'minPrice');
+    const maxPrice = parseOptionalNumber(query.maxPrice, 'maxPrice');
+
+    const dateFilter: Record<string, Date> = {};
+    if (startDate) dateFilter.gte = startDate;
+    if (endDate) dateFilter.lte = endDate;
+
+    const priceFilter: Record<string, number> = {};
+    if (minPrice !== undefined) priceFilter.gte = minPrice;
+    if (maxPrice !== undefined) priceFilter.lte = maxPrice;
+
+    const candidates = await prisma.event.findMany({
       where: {
-        dateTime: { gt: new Date() },
+        ...(Object.keys(dateFilter).length > 0 ? { dateTime: dateFilter } : {}),
+        ...(Object.keys(priceFilter).length > 0 ? { ticketPrice: priceFilter } : {}),
       },
       orderBy: { dateTime: 'asc' },
+    });
+
+    const nameTerm = typeof query.name === 'string' ? query.name.trim().toLowerCase() : '';
+    const venueTerm = typeof query.venue === 'string' ? query.venue.trim().toLowerCase() : '';
+    const categoryTerm =
+      typeof query.category === 'string' ? query.category.trim().toLowerCase() : '';
+
+    return candidates.filter((ev) => {
+      if (nameTerm && !ev.name.toLowerCase().includes(nameTerm)) return false;
+      if (venueTerm && !ev.venue.toLowerCase().includes(venueTerm)) return false;
+      if (categoryTerm && ev.category.toLowerCase() !== categoryTerm) return false;
+      return true;
     });
   },
 
@@ -111,29 +131,18 @@ export const eventService = {
       data.eventCode = nextCode;
     }
 
-    if (input.name !== undefined) {
-      data.name = parseNonEmptyString(input.name, 'name');
-    }
-    if (input.venue !== undefined) {
-      data.venue = parseNonEmptyString(input.venue, 'venue');
-    }
+    if (input.name !== undefined) data.name = parseNonEmptyString(input.name, 'name');
+    if (input.venue !== undefined) data.venue = parseNonEmptyString(input.venue, 'venue');
     if (input.category !== undefined) {
       data.category = parseNonEmptyString(input.category, 'category').toLowerCase();
     }
-    if (input.dateTime !== undefined) {
-      data.dateTime = parseDate(input.dateTime, 'dateTime');
-    }
-    if (input.ticketPrice !== undefined) {
-      data.ticketPrice = parsePrice(input.ticketPrice);
-    }
+    if (input.dateTime !== undefined) data.dateTime = parseDate(input.dateTime, 'dateTime');
+    if (input.ticketPrice !== undefined) data.ticketPrice = parsePrice(input.ticketPrice);
     if (input.seatsAvailable !== undefined) {
       data.seatsAvailable = parseNonNegativeInt(input.seatsAvailable, 'seatsAvailable');
     }
 
-    return prisma.event.update({
-      where: { id },
-      data,
-    });
+    return prisma.event.update({ where: { id }, data });
   },
 
   async deleteEvent(id: string) {
@@ -144,5 +153,20 @@ export const eventService = {
 
     await prisma.event.delete({ where: { id } });
     return { message: 'Event deleted successfully' };
+  },
+
+  async addSeats(id: string, seatsInput: unknown) {
+    const seats = parsePositiveInt(seatsInput, 'seats');
+    const existing = await prisma.event.findUnique({ where: { id } });
+    if (!existing) {
+      throw new AppError('Event not found', 404);
+    }
+
+    return prisma.event.update({
+      where: { id },
+      data: {
+        seatsAvailable: { increment: seats },
+      },
+    });
   },
 };
