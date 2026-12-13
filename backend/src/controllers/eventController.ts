@@ -1,10 +1,6 @@
 import { NextFunction, Request, Response } from 'express';
 import { eventService } from '../services/eventService';
-
-function getParamId(req: Request): string {
-  const raw = req.params.id;
-  return Array.isArray(raw) ? raw[0] : raw;
-}
+import { getParamId } from '../utils/requestParams';
 
 export const eventController = {
   async create(req: Request, res: Response, next: NextFunction) {
@@ -15,7 +11,6 @@ export const eventController = {
       next(err);
     }
   },
-
   async listUpcoming(_req: Request, res: Response, next: NextFunction) {
     try {
       const events = await eventService.listUpcomingEvents();
@@ -24,7 +19,6 @@ export const eventController = {
       next(err);
     }
   },
-
   async search(req: Request, res: Response, next: NextFunction) {
     try {
       const events = await eventService.searchEvents(req.query);
@@ -33,7 +27,6 @@ export const eventController = {
       next(err);
     }
   },
-
   async update(req: Request, res: Response, next: NextFunction) {
     try {
       const event = await eventService.updateEvent(getParamId(req), req.body ?? {});
@@ -42,7 +35,6 @@ export const eventController = {
       next(err);
     }
   },
-
   async remove(req: Request, res: Response, next: NextFunction) {
     try {
       const result = await eventService.deleteEvent(getParamId(req));
@@ -51,7 +43,6 @@ export const eventController = {
       next(err);
     }
   },
-
   async addSeats(req: Request, res: Response, next: NextFunction) {
     try {
       const event = await eventService.addSeats(getParamId(req), req.body?.seats);

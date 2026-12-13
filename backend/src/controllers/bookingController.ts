@@ -1,11 +1,7 @@
 import { NextFunction, Response } from 'express';
 import { AuthRequest } from '../middleware/auth';
 import { bookingService } from '../services/bookingService';
-
-function getParamId(req: AuthRequest): string {
-  const raw = req.params.id;
-  return Array.isArray(raw) ? raw[0] : raw;
-}
+import { getParamId } from '../utils/requestParams';
 
 export const bookingController = {
   async book(req: AuthRequest, res: Response, next: NextFunction) {
@@ -20,7 +16,6 @@ export const bookingController = {
       next(err);
     }
   },
-
   async listMine(req: AuthRequest, res: Response, next: NextFunction) {
     try {
       const bookings = await bookingService.listUserBookings(req.user!.userId);
@@ -29,7 +24,6 @@ export const bookingController = {
       next(err);
     }
   },
-
   async cancel(req: AuthRequest, res: Response, next: NextFunction) {
     try {
       const booking = await bookingService.cancelBooking(
