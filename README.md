@@ -90,16 +90,20 @@ Open `http://localhost:5173` in your browser.
 
 
 ### Upcoming Events Dashboard & Search Filters
-![Events Dashboard](docs/screenshots/02-events-dashboard.png)
+<img width="1600" height="902" alt="02-events-dashboard" src="https://github.com/user-attachments/assets/d2488743-2e05-4e92-865b-f02ef6cb362b" />
+
 
 ### Ticket Booking Modal
-![Booking Modal](docs/screenshots/03-booking-modal.png)
+<img width="1600" height="900" alt="03-booking-modal" src="https://github.com/user-attachments/assets/c09d9bf0-e9ba-4673-9b5d-915c204d4865" />
+
 
 ### My Bookings & Cancellation
-![My Bookings](docs/screenshots/04-my-bookings.png)
+<img width="1600" height="900" alt="04-my-bookings" src="https://github.com/user-attachments/assets/246808a2-2eaa-4cec-af5b-aa30406e9a32" />
+
 
 ### Admin Event Management
-![Admin Panel](docs/screenshots/05-admin-panel.png)
+<img width="1600" height="900" alt="05-admin-panel" src="https://github.com/user-attachments/assets/a931a5af-a8d5-41c8-a194-208f687b209c" />
+
 
 ---
 
