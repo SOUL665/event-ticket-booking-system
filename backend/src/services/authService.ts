@@ -1,15 +1,9 @@
 import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
 import { prisma } from '../lib/prisma';
 import { AppError } from '../errors/AppError';
+import { signAuthToken } from '../lib/jwt';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-export interface AuthPayload {
-  userId: string;
-  email: string;
-  role: 'USER' | 'ADMIN';
-}
 
 export interface RegisterInput {
   name: unknown;
@@ -22,44 +16,27 @@ export interface LoginInput {
   password: unknown;
 }
 
-function getJwtSecret(): string {
-  const secret = process.env.JWT_SECRET;
-  if (!secret) {
-    throw new Error('JWT_SECRET environment variable is not set');
-  }
-  return secret;
-}
-
-function signToken(payload: AuthPayload): string {
-  return jwt.sign(payload, getJwtSecret(), { expiresIn: '7d' });
-}
-
 export const authService = {
   async register({ name, email, password }: RegisterInput) {
     if (typeof name !== 'string' || !name.trim()) {
       throw new AppError('Name is required', 400);
     }
-
     if (typeof email !== 'string' || !EMAIL_REGEX.test(email.trim())) {
       throw new AppError('A valid email address is required', 400);
     }
-
     if (typeof password !== 'string' || password.length < 6) {
       throw new AppError('Password must be at least 6 characters long', 400);
     }
 
     const normalizedEmail = email.trim().toLowerCase();
-
     const existing = await prisma.user.findUnique({
       where: { email: normalizedEmail },
     });
-
     if (existing) {
       throw new AppError('A user with this email already exists', 409);
     }
 
     const passwordHash = await bcrypt.hash(password, 10);
-
     const user = await prisma.user.create({
       data: {
         name: name.trim(),
@@ -69,7 +46,7 @@ export const authService = {
       },
     });
 
-    const token = signToken({
+    const token = signAuthToken({
       userId: user.id,
       email: user.email,
       role: user.role as 'USER' | 'ADMIN',
@@ -92,11 +69,9 @@ export const authService = {
     }
 
     const normalizedEmail = email.trim().toLowerCase();
-
     const user = await prisma.user.findUnique({
       where: { email: normalizedEmail },
     });
-
     if (!user) {
       throw new AppError('Invalid email or password', 401);
     }
@@ -106,7 +81,7 @@ export const authService = {
       throw new AppError('Invalid email or password', 401);
     }
 
-    const token = signToken({
+    const token = signAuthToken({
       userId: user.id,
       email: user.email,
       role: user.role as 'USER' | 'ADMIN',

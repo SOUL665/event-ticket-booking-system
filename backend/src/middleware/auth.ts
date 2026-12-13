@@ -1,7 +1,6 @@
 import { NextFunction, Request, Response } from 'express';
-import jwt from 'jsonwebtoken';
 import { AppError } from '../errors/AppError';
-import { AuthPayload } from '../services/authService';
+import { AuthPayload, verifyAuthToken } from '../lib/jwt';
 
 export interface AuthRequest extends Request {
   user?: AuthPayload;
@@ -20,20 +19,9 @@ export function authenticate(
   }
 
   const token = authHeader.slice('Bearer '.length).trim();
-  const secret = process.env.JWT_SECRET;
-
-  if (!secret) {
-    next(new Error('JWT_SECRET environment variable is not set'));
-    return;
-  }
 
   try {
-    const decoded = jwt.verify(token, secret) as AuthPayload;
-    req.user = {
-      userId: decoded.userId,
-      email: decoded.email,
-      role: decoded.role,
-    };
+    req.user = verifyAuthToken(token);
     next();
   } catch {
     next(new AppError('Invalid or expired authentication token', 401));
