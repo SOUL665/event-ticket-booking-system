@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import { authRouter } from './routes/authRoutes';
+import { eventRouter } from './routes/eventRoutes';
 import { errorHandler } from './middleware/errorHandler';
 
 export function createApp() {
@@ -14,6 +15,7 @@ export function createApp() {
   });
 
   app.use('/api/auth', authRouter);
+  app.use('/api/events', eventRouter);
 
   app.use(errorHandler);
 
